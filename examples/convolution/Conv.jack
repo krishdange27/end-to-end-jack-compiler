@@ -1,0 +1,206 @@
+// Conv.jack
+// Implements 2D convolution with a 3x3 filter on a flattened NxN input.
+// Filter size F=3, Padding P=0, Stride S=1 (configurable).
+// Output dimension: O = floor((N - 3) / S) + 1
+
+class Conv {
+
+    // 3x3 filter flattened to length 9 (static: shared across all Conv objects)
+    static Array ArrayFilter;
+
+    // Stride: 1 or 2 (set in constructor)
+    static int stride;
+
+    // Input matrix, flattened (length N*N)
+    field Array ArrayInput;
+
+    // Output matrix, flattened (length O*O)
+    field Array ArrayOutput;
+
+    // Side length N of the input (NxN)
+    field int ArraySize;
+
+    // Computed output dimension O (added to avoid repeated recalculation)
+    field int outputDim;
+
+
+    // ---------------------------------------------------------------
+    // Constructor: allocate arrays, set stride, compute output dim.
+    // ---------------------------------------------------------------
+    constructor Conv new(int N) {
+        let ArraySize = N;
+        let stride = 1;
+
+        // Allocate static filter once
+        let ArrayFilter = Array.new(9);
+
+        // Allocate input and output arrays
+        let ArrayInput  = Array.new(N * N);
+        let outputDim   = calcOutputDim();
+        let ArrayOutput = Array.new(outputDim * outputDim);
+
+        return this;
+    }
+
+
+    // ---------------------------------------------------------------
+    // initFilter: populate ArrayFilter with 9 values from caller.
+    // Caller passes a flattened 3x3 kernel array.
+    // ---------------------------------------------------------------
+    method void initFilter(Array values) {
+        var int i;
+        let i = 0;
+        while (i < 9) {
+            let ArrayFilter[i] = values[i];
+            let i = i + 1;
+        }
+        return;
+    }
+
+
+    // ---------------------------------------------------------------
+    // getArrayInput: store caller's flattened input matrix.
+    // size = N (side length, not total elements).
+    // ---------------------------------------------------------------
+    method void getArrayInput(Array input, int size) {
+        var int i;
+        let ArraySize = size;
+        let i = 0;
+        while (i < (size * size)) {
+            let ArrayInput[i] = input[i];
+            let i = i + 1;
+        }
+        return;
+    }
+
+
+    // ---------------------------------------------------------------
+    // calcOutputDim: O = floor((N - 3) / stride) + 1
+    // Jack division on non-negative integers gives floor for free.
+    // ---------------------------------------------------------------
+    method int calcOutputDim() {
+        return ((ArraySize - 3) / stride) + 1;
+    }
+
+
+    // ---------------------------------------------------------------
+    // getIndex: helper to convert (row, col) to flattened index.
+    // Returns row * width + col.
+    // Added to simplify indexing and reduce bugs in nested loops.
+    // ---------------------------------------------------------------
+    method int getIndex(int row, int col, int width) {
+        return (row * width) + col;
+    }
+
+
+    // ---------------------------------------------------------------
+    // conv2d: slide 3x3 filter across input, store results in output.
+    //
+    // For each output position (outRow, outCol):
+    //   sum = 0
+    //   for fRow in 0..2:
+    //     for fCol in 0..2:
+    //       inpIdx = (outRow*S + fRow)*N + (outCol*S + fCol)
+    //       sum += ArrayInput[inpIdx] * ArrayFilter[fRow*3 + fCol]
+    //   ArrayOutput[outRow*O + outCol] = sum
+    //
+    // Bounds check: if N < 3, no valid window exists — signal error.
+    // ---------------------------------------------------------------
+    method void conv2d() {
+        var int outRow, outCol;
+        var int fRow, fCol;
+        var int inpIdx, filterIdx, outIdx;
+        var int sum;
+        var int O;
+
+        // Bounds check: input must be at least 3x3 for one window
+        if (ArraySize < 3) {
+            do Memory.poke(0, 0-1);   // signal error: RAM[0] = -1
+            return;
+        }
+
+        let O = outputDim;
+        let outRow = 0;
+
+        while (outRow < O) {
+            let outCol = 0;
+            while (outCol < O) {
+                let sum = 0;
+                let fRow = 0;
+
+                while (fRow < 3) {
+                    let fCol = 0;
+                    while (fCol < 3) {
+                        // Input index: ((outRow*S + fRow)*N) + (outCol*S + fCol)
+                        let inpIdx = getIndex(
+                            (outRow * stride) + fRow,
+                            (outCol * stride) + fCol,
+                            ArraySize
+                        );
+
+                        // Filter index: fRow*3 + fCol
+                        let filterIdx = getIndex(fRow, fCol, 3);
+
+                        // Multiply-accumulate
+                        let sum = sum + (ArrayInput[inpIdx] * ArrayFilter[filterIdx]);
+
+                        let fCol = fCol + 1;
+                    }
+                    let fRow = fRow + 1;
+                }
+
+                // Store result: output index = outRow*O + outCol
+                let outIdx = getIndex(outRow, outCol, O);
+                let ArrayOutput[outIdx] = sum;
+
+                let outCol = outCol + 1;
+            }
+            let outRow = outRow + 1;
+        }
+        return;
+    }
+
+
+    // ---------------------------------------------------------------
+    // printOutput: print output matrix row by row.
+    // Format: values separated by spaces, newline after each row.
+    // ---------------------------------------------------------------
+    method void printOutput() {
+        var int row, col, idx;
+        var int O;
+        let O = outputDim;
+        let row = 0;
+
+        do Output.printString("Output matrix:");
+        do Output.println();
+
+        while (row < O) {
+            let col = 0;
+            while (col < O) {
+                let idx = getIndex(row, col, O);
+                do Output.printInt(ArrayOutput[idx]);
+                // Print space between elements (ASCII 32), not after last
+                if (col < (O - 1)) {
+                    do Output.printChar(32);
+                }
+                let col = col + 1;
+            }
+            do Output.println();
+            let row = row + 1;
+        }
+        return;
+    }
+
+
+    // ---------------------------------------------------------------
+    // dispose: free all heap-allocated memory.
+    // ---------------------------------------------------------------
+    method void dispose() {
+        do ArrayInput.dispose();
+        do ArrayOutput.dispose();
+        do ArrayFilter.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+}

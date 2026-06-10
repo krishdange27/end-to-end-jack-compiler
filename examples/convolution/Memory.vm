@@ -1,0 +1,131 @@
+// Memory.vm - simple heap allocator
+// Heap: RAM[2048..16383], free list starts at RAM[2048]
+// Block format: [size][next][...data...]
+
+function Memory.init 0
+push constant 2048
+pop static 0
+push constant 2048
+pop pointer 1
+push constant 14334
+pop that 0
+push constant 2050
+pop pointer 1
+push constant 0
+pop that 0
+return
+
+function Memory.peek 0
+push argument 0
+pop pointer 1
+push that 0
+return
+
+function Memory.poke 0
+push argument 0
+pop pointer 1
+push argument 1
+pop that 0
+push constant 0
+return
+
+function Memory.alloc 3
+// local 0 = prev, local 1 = curr, local 2 = found block
+push constant 0
+pop local 0
+push static 0
+pop local 1
+label ALLOC_LOOP
+push local 1
+push constant 0
+eq
+if-goto ALLOC_FAIL
+push local 1
+pop pointer 1
+push that 0
+push argument 0
+push constant 1
+add
+gt
+if-goto ALLOC_FOUND
+push local 1
+pop local 0
+push local 1
+push constant 1
+add
+pop pointer 1
+push that 0
+pop local 1
+goto ALLOC_LOOP
+label ALLOC_FOUND
+// Split block: curr + nArgs+2 is the new block start
+push local 1
+push argument 0
+add
+push constant 2
+add
+pop local 2
+// Set new free block size
+push local 2
+pop pointer 1
+push local 1
+pop pointer 1
+push that 0
+push argument 0
+sub
+push constant 2
+sub
+push local 2
+pop pointer 1
+pop that 0
+// Set new free block next = curr's next
+push local 1
+push constant 1
+add
+pop pointer 1
+push that 0
+push local 2
+push constant 1
+add
+pop pointer 1
+pop that 0
+// Update free list: prev.next = new block OR head = new block
+push local 0
+push constant 0
+eq
+if-goto ALLOC_UPDATEHEAD
+push local 0
+push constant 1
+add
+pop pointer 1
+push local 2
+pop that 0
+goto ALLOC_RETURN
+label ALLOC_UPDATEHEAD
+push local 2
+pop static 0
+label ALLOC_RETURN
+// Return pointer to data (skip size and next fields)
+push local 1
+push constant 2
+add
+return
+label ALLOC_FAIL
+push constant 0
+return
+
+function Memory.deAlloc 0
+// Prepend freed block to free list
+// argument 0 = data ptr, block header at argument 0 - 2
+push argument 0
+push constant 2
+sub
+pop pointer 1
+push static 0
+pop that 1
+push argument 0
+push constant 2
+sub
+pop static 0
+push constant 0
+return

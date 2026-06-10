@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated testing files
+*.xml
+*.out
+*.cmp
+*.tst
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.vscode/
+
+# Virtual environments
+venv/
+.venv/
+env/

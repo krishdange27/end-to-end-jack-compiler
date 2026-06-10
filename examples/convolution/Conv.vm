@@ -1,0 +1,365 @@
+function Conv.new 0
+push constant 4
+call Memory.alloc 1
+pop pointer 0
+push argument 0
+pop this 2
+push constant 1
+pop static 1
+push constant 9
+call Array.new 1
+pop static 0
+push argument 0
+push argument 0
+call Math.multiply 2
+call Array.new 1
+pop this 0
+push pointer 0
+call Conv.calcOutputDim 1
+pop this 3
+push this 3
+push this 3
+call Math.multiply 2
+call Array.new 1
+pop this 1
+push pointer 0
+return
+function Conv.initFilter 1
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+label Conv_initFilter_WHILE_TOP0
+push local 0
+push constant 9
+lt
+if-goto Conv_initFilter_WHILE_BODY1
+goto Conv_initFilter_WHILE_END2
+label Conv_initFilter_WHILE_BODY1
+push static 0
+push local 0
+add
+push argument 1
+push local 0
+add
+pop pointer 1
+push that 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_initFilter_WHILE_TOP0
+label Conv_initFilter_WHILE_END2
+push constant 0
+return
+function Conv.getArrayInput 1
+push argument 0
+pop pointer 0
+push argument 2
+pop this 2
+push constant 0
+pop local 0
+label Conv_getArrayInput_WHILE_TOP3
+push local 0
+push argument 2
+push argument 2
+call Math.multiply 2
+lt
+if-goto Conv_getArrayInput_WHILE_BODY4
+goto Conv_getArrayInput_WHILE_END5
+label Conv_getArrayInput_WHILE_BODY4
+push this 0
+push local 0
+add
+push argument 1
+push local 0
+add
+pop pointer 1
+push that 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_getArrayInput_WHILE_TOP3
+label Conv_getArrayInput_WHILE_END5
+push constant 0
+return
+function Conv.calcOutputDim 0
+push argument 0
+pop pointer 0
+push this 2
+push constant 3
+sub
+push static 1
+call Math.divide 2
+push constant 1
+add
+return
+function Conv.getIndex 0
+push argument 0
+pop pointer 0
+push argument 1
+push argument 3
+call Math.multiply 2
+push argument 2
+add
+return
+function Conv.conv2d 9
+push argument 0
+pop pointer 0
+push this 2
+push constant 3
+lt
+if-goto Conv_conv2d_IF_TRUE6
+goto Conv_conv2d_IF_FALSE7
+label Conv_conv2d_IF_TRUE6
+push constant 0
+push constant 0
+push constant 1
+sub
+call Memory.poke 2
+pop temp 0
+push constant 0
+return
+goto Conv_conv2d_IF_END8
+label Conv_conv2d_IF_FALSE7
+label Conv_conv2d_IF_END8
+push this 3
+pop local 8
+push constant 0
+pop local 0
+label Conv_conv2d_WHILE_TOP9
+push local 0
+push local 8
+lt
+if-goto Conv_conv2d_WHILE_BODY10
+goto Conv_conv2d_WHILE_END11
+label Conv_conv2d_WHILE_BODY10
+push constant 0
+pop local 1
+label Conv_conv2d_WHILE_TOP12
+push local 1
+push local 8
+lt
+if-goto Conv_conv2d_WHILE_BODY13
+goto Conv_conv2d_WHILE_END14
+label Conv_conv2d_WHILE_BODY13
+push constant 0
+pop local 7
+push constant 0
+pop local 2
+label Conv_conv2d_WHILE_TOP15
+push local 2
+push constant 3
+lt
+if-goto Conv_conv2d_WHILE_BODY16
+goto Conv_conv2d_WHILE_END17
+label Conv_conv2d_WHILE_BODY16
+push constant 0
+pop local 3
+label Conv_conv2d_WHILE_TOP18
+push local 3
+push constant 3
+lt
+if-goto Conv_conv2d_WHILE_BODY19
+goto Conv_conv2d_WHILE_END20
+label Conv_conv2d_WHILE_BODY19
+push pointer 0
+push local 0
+push static 1
+call Math.multiply 2
+push local 2
+add
+push local 1
+push static 1
+call Math.multiply 2
+push local 3
+add
+push this 2
+call Conv.getIndex 4
+pop local 4
+push pointer 0
+push local 2
+push local 3
+push constant 3
+call Conv.getIndex 4
+pop local 5
+push local 7
+push this 0
+push local 4
+add
+pop pointer 1
+push that 0
+push static 0
+push local 5
+add
+pop pointer 1
+push that 0
+call Math.multiply 2
+add
+pop local 7
+push local 3
+push constant 1
+add
+pop local 3
+goto Conv_conv2d_WHILE_TOP18
+label Conv_conv2d_WHILE_END20
+push local 2
+push constant 1
+add
+pop local 2
+goto Conv_conv2d_WHILE_TOP15
+label Conv_conv2d_WHILE_END17
+push pointer 0
+push local 0
+push local 1
+push local 8
+call Conv.getIndex 4
+pop local 6
+push this 1
+push local 6
+add
+push local 7
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 1
+push constant 1
+add
+pop local 1
+goto Conv_conv2d_WHILE_TOP12
+label Conv_conv2d_WHILE_END14
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_conv2d_WHILE_TOP9
+label Conv_conv2d_WHILE_END11
+push constant 0
+return
+function Conv.printOutput 4
+push argument 0
+pop pointer 0
+push this 3
+pop local 3
+push constant 0
+pop local 0
+push constant 14
+call String.new 1
+push constant 79
+call String.appendChar 2
+push constant 117
+call String.appendChar 2
+push constant 116
+call String.appendChar 2
+push constant 112
+call String.appendChar 2
+push constant 117
+call String.appendChar 2
+push constant 116
+call String.appendChar 2
+push constant 32
+call String.appendChar 2
+push constant 109
+call String.appendChar 2
+push constant 97
+call String.appendChar 2
+push constant 116
+call String.appendChar 2
+push constant 114
+call String.appendChar 2
+push constant 105
+call String.appendChar 2
+push constant 120
+call String.appendChar 2
+push constant 58
+call String.appendChar 2
+call Output.printString 1
+pop temp 0
+call Output.println 0
+pop temp 0
+label Conv_printOutput_WHILE_TOP21
+push local 0
+push local 3
+lt
+if-goto Conv_printOutput_WHILE_BODY22
+goto Conv_printOutput_WHILE_END23
+label Conv_printOutput_WHILE_BODY22
+push constant 0
+pop local 1
+label Conv_printOutput_WHILE_TOP24
+push local 1
+push local 3
+lt
+if-goto Conv_printOutput_WHILE_BODY25
+goto Conv_printOutput_WHILE_END26
+label Conv_printOutput_WHILE_BODY25
+push pointer 0
+push local 0
+push local 1
+push local 3
+call Conv.getIndex 4
+pop local 2
+push this 1
+push local 2
+add
+pop pointer 1
+push that 0
+call Output.printInt 1
+pop temp 0
+push local 1
+push local 3
+push constant 1
+sub
+lt
+if-goto Conv_printOutput_IF_TRUE27
+goto Conv_printOutput_IF_FALSE28
+label Conv_printOutput_IF_TRUE27
+push constant 32
+call Output.printChar 1
+pop temp 0
+goto Conv_printOutput_IF_END29
+label Conv_printOutput_IF_FALSE28
+label Conv_printOutput_IF_END29
+push local 1
+push constant 1
+add
+pop local 1
+goto Conv_printOutput_WHILE_TOP24
+label Conv_printOutput_WHILE_END26
+call Output.println 0
+pop temp 0
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_printOutput_WHILE_TOP21
+label Conv_printOutput_WHILE_END23
+push constant 0
+return
+function Conv.dispose 0
+push argument 0
+pop pointer 0
+push this 0
+call Array.dispose 1
+pop temp 0
+push this 1
+call Array.dispose 1
+pop temp 0
+push static 0
+call Array.dispose 1
+pop temp 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return

@@ -1,0 +1,238 @@
+function Math.init 0
+return
+
+function Math.abs 0
+push argument 0
+push constant 0
+lt
+if-goto MABS_NEG
+push argument 0
+return
+label MABS_NEG
+push constant 0
+push argument 0
+sub
+return
+
+function Math.multiply 3
+// local 0=sum, local 1=shiftedX, local 2=shiftedBit (tracks 2^i)
+// NO recursive/subroutine calls - fully inline
+push constant 0
+pop local 0
+push argument 0
+pop local 1
+push constant 1
+pop local 2
+label MMUL_LOOP
+push local 2
+push constant 0
+eq
+if-goto MMUL_DONE
+push argument 1
+push local 2
+and
+push constant 0
+eq
+if-goto MMUL_SKIP
+push local 0
+push local 1
+add
+pop local 0
+label MMUL_SKIP
+push local 1
+push local 1
+add
+pop local 1
+push local 2
+push local 2
+add
+pop local 2
+goto MMUL_LOOP
+label MMUL_DONE
+push local 0
+return
+
+function Math.divide 3
+// local 0=result, local 1=neg flag, local 2=temp
+push constant 0
+pop local 1
+push argument 0
+push constant 0
+lt
+if-goto MDIV_NEGA
+goto MDIV_NEGA_END
+label MDIV_NEGA
+push constant 0
+push argument 0
+sub
+pop argument 0
+push constant 1
+pop local 1
+label MDIV_NEGA_END
+push argument 1
+push constant 0
+lt
+if-goto MDIV_NEGB
+goto MDIV_NEGB_END
+label MDIV_NEGB
+push constant 0
+push argument 1
+sub
+pop argument 1
+push local 1
+push constant 1
+eq
+if-goto MDIV_FLIP
+push constant 1
+pop local 1
+goto MDIV_NEGB_END
+label MDIV_FLIP
+push constant 0
+pop local 1
+label MDIV_NEGB_END
+push argument 0
+push argument 1
+call Math._divH 2
+pop local 0
+push local 1
+push constant 0
+eq
+if-goto MDIV_POS
+push constant 0
+push local 0
+sub
+return
+label MDIV_POS
+push local 0
+return
+
+function Math._divH 1
+// Recursive divide helper - only calls multiply, not _pow2
+push argument 0
+push argument 1
+lt
+if-goto MDH_BASE
+push argument 1
+push constant 0
+lt
+if-goto MDH_BASE
+push argument 0
+push argument 1
+push constant 2
+call Math.multiply 2
+call Math._divH 2
+pop local 0
+push argument 0
+push local 0
+push argument 1
+push constant 2
+call Math.multiply 2
+call Math.multiply 2
+sub
+push argument 1
+lt
+if-goto MDH_EVEN
+push local 0
+push constant 2
+call Math.multiply 2
+push constant 1
+add
+return
+label MDH_EVEN
+push local 0
+push constant 2
+call Math.multiply 2
+return
+label MDH_BASE
+push constant 0
+return
+
+function Math.min 0
+push argument 0
+push argument 1
+lt
+if-goto MMIN_A
+push argument 1
+return
+label MMIN_A
+push argument 0
+return
+
+function Math.max 0
+push argument 0
+push argument 1
+gt
+if-goto MMAX_A
+push argument 1
+return
+label MMAX_A
+push argument 0
+return
+
+function Math.sqrt 2
+// Newton's method not needed - use bit search
+push constant 0
+pop local 0
+push constant 7
+pop local 1
+label MSQRT_LOOP
+push local 1
+push constant 0
+lt
+if-goto MSQRT_DONE
+push local 0
+push constant 1
+push local 1
+call Math._pow2inline 1
+add
+pop local 0
+push local 0
+push local 0
+call Math.multiply 2
+push argument 0
+gt
+if-goto MSQRT_NOBIT
+push local 0
+push local 0
+call Math.multiply 2
+push constant 0
+lt
+if-goto MSQRT_NOBIT
+goto MSQRT_OK
+label MSQRT_NOBIT
+push local 0
+push constant 1
+push local 1
+call Math._pow2inline 1
+sub
+pop local 0
+label MSQRT_OK
+push local 1
+push constant 1
+sub
+pop local 1
+goto MSQRT_LOOP
+label MSQRT_DONE
+push local 0
+return
+
+function Math._pow2inline 1
+push constant 1
+pop local 0
+label MP2_LOOP
+push argument 0
+push constant 0
+eq
+if-goto MP2_DONE
+push local 0
+push local 0
+add
+pop local 0
+push argument 0
+push constant 1
+sub
+pop argument 0
+goto MP2_LOOP
+label MP2_DONE
+push local 0
+return

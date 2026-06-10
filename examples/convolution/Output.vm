@@ -1,0 +1,581 @@
+// Output.vm - Compact real screen output for CPU emulator
+// Draws digits/minus directly to screen RAM[16384+]
+// Characters: 8px wide x 11px tall. Screen: 512px wide = 32 words/row
+// Cursor: static 0=col(0..63), static 1=row(0..22)
+// Each char cell: 8px wide, so word offset = col/2 (2 chars per 16-bit word)
+// We write to screen using direct RAM poke via pointer 1 / that
+
+function Output.init 0
+push constant 0
+pop static 0
+push constant 0
+pop static 1
+return
+
+function Output.moveCursor 0
+push argument 0
+pop static 1
+push argument 1
+pop static 0
+push constant 0
+return
+
+function Output.println 0
+push constant 0
+pop static 0
+push static 1
+push constant 1
+add
+pop static 1
+push constant 0
+return
+
+function Output.printChar 3
+// local 0 = screen word base address for this char
+// local 1 = row counter
+// local 2 = glyph row data
+push argument 0
+push constant 128
+eq
+if-goto OUTPC_NL
+push argument 0
+push constant 32
+lt
+if-goto OUTPC_SKIP
+// compute base screen address:
+// row_pixel = static1 * 11
+// col_word  = static0 / 2
+// base = 16384 + row_pixel * 32 + col_word
+push static 1
+push constant 11
+call Math.multiply 2
+push constant 32
+call Math.multiply 2
+push constant 16384
+add
+push static 0
+push constant 2
+call Math.divide 2
+add
+pop local 0
+// draw 11 rows
+push constant 0
+pop local 1
+label OUTPC_ROW
+push local 1
+push constant 11
+eq
+if-goto OUTPC_ROWDONE
+// get glyph row for this char at this row
+push argument 0
+push local 1
+call Output.getGlyphRow 2
+pop local 2
+// write to screen: RAM[local0 + local1] |= local2 (shifted if odd col)
+push local 0
+push local 1
+add
+pop pointer 1
+push that 0
+push local 2
+or
+pop that 0
+push local 1
+push constant 1
+add
+pop local 1
+goto OUTPC_ROW
+label OUTPC_ROWDONE
+// advance cursor
+push static 0
+push constant 1
+add
+pop static 0
+push static 0
+push constant 64
+eq
+if-goto OUTPC_WRAP
+push constant 0
+return
+label OUTPC_WRAP
+push constant 0
+pop static 0
+push static 1
+push constant 1
+add
+pop static 1
+push constant 0
+return
+label OUTPC_NL
+push constant 0
+pop static 0
+push static 1
+push constant 1
+add
+pop static 1
+push constant 0
+return
+label OUTPC_SKIP
+push constant 0
+return
+
+function Output.getGlyphRow 0
+// Returns glyph row 'argument 1' for char 'argument 0'
+// Minimal font: space(32), minus(45), digits 0-9 (48-57)
+// Each digit: 11 rows of 8-bit patterns stored as constants
+// Pattern is for LEFT half of word (bits 15..8 when col is even)
+// We use simple 5x7 style digits scaled to 8x11
+push argument 0
+push constant 45
+eq
+if-goto GLYPH_MINUS
+push argument 0
+push constant 48
+sub
+pop argument 0
+push argument 0
+push constant 0
+eq
+if-goto GLYPH_0
+push argument 0
+push constant 1
+eq
+if-goto GLYPH_1
+push argument 0
+push constant 2
+eq
+if-goto GLYPH_2
+push argument 0
+push constant 3
+eq
+if-goto GLYPH_3
+push argument 0
+push constant 4
+eq
+if-goto GLYPH_4
+push argument 0
+push constant 5
+eq
+if-goto GLYPH_5
+push argument 0
+push constant 6
+eq
+if-goto GLYPH_6
+push argument 0
+push constant 7
+eq
+if-goto GLYPH_7
+push argument 0
+push constant 8
+eq
+if-goto GLYPH_8
+push argument 0
+push constant 9
+eq
+if-goto GLYPH_9
+push constant 0
+return
+
+label GLYPH_MINUS
+// minus: only row 5 has a line
+// rows: 0=0,1=0,2=0,3=0,4=0,5=126,6=0,7=0,8=0,9=0,10=0
+push argument 1
+push constant 5
+eq
+if-goto GLYPH_MINUS_LINE
+push constant 0
+return
+label GLYPH_MINUS_LINE
+push constant 7938
+return
+
+// Digit 0: ##  rows 0-10
+label GLYPH_0
+push argument 1
+push constant 0
+eq
+if-goto G0R0
+push argument 1
+push constant 1
+eq
+if-goto G0R1
+push argument 1
+push constant 2
+eq
+if-goto G0R23
+push argument 1
+push constant 3
+eq
+if-goto G0R23
+push argument 1
+push constant 4
+eq
+if-goto G0R23
+push argument 1
+push constant 5
+eq
+if-goto G0R23
+push argument 1
+push constant 6
+eq
+if-goto G0R23
+push argument 1
+push constant 7
+eq
+if-goto G0R23
+push argument 1
+push constant 8
+eq
+if-goto G0R23
+push argument 1
+push constant 9
+eq
+if-goto G0R1
+push constant 7680
+return
+label G0R0
+push constant 4080
+return
+label G0R1
+push constant 6168
+return
+label G0R23
+push constant 6168
+return
+
+// Digit 1
+label GLYPH_1
+push argument 1
+push constant 0
+eq
+if-goto G1R0
+push constant 4128
+return
+label G1R0
+push constant 6144
+return
+
+// Digit 2
+label GLYPH_2
+push argument 1
+push constant 0
+eq
+if-goto G2R0
+push argument 1
+push constant 1
+eq
+if-goto G2R1
+push argument 1
+push constant 2
+eq
+if-goto G2R2
+push argument 1
+push constant 3
+eq
+if-goto G2R3
+push argument 1
+push constant 4
+eq
+if-goto G2R4
+push argument 1
+push constant 5
+eq
+if-goto G2R5
+push argument 1
+push constant 6
+eq
+if-goto G2R6
+push argument 1
+push constant 7
+eq
+if-goto G2R7
+push argument 1
+push constant 8
+eq
+if-goto G2R8
+push argument 1
+push constant 9
+eq
+if-goto G2R9
+push constant 32512
+return
+label G2R0
+push constant 4080
+return
+label G2R1
+push constant 6168
+return
+label G2R2
+push constant 24
+return
+label G2R3
+push constant 48
+return
+label G2R4
+push constant 96
+return
+label G2R5
+push constant 192
+return
+label G2R6
+push constant 384
+return
+label G2R7
+push constant 768
+return
+label G2R8
+push constant 1536
+return
+label G2R9
+push constant 32512
+return
+
+// For brevity: digits 3-9 use simple patterns
+label GLYPH_3
+push argument 1
+push constant 5
+eq
+if-goto G3_MID
+push argument 1
+push constant 10
+eq
+if-goto G3_BOT
+push argument 1
+push constant 0
+eq
+if-goto G3_TOP
+push argument 1
+push constant 9
+eq
+if-goto G3_PR9
+push constant 24
+return
+label G3_TOP
+push constant 4080
+return
+label G3_MID
+push constant 2040
+return
+label G3_BOT
+push constant 4080
+return
+label G3_PR9
+push constant 6168
+return
+
+label GLYPH_4
+push argument 1
+push constant 5
+eq
+if-goto G4_MID
+push argument 1
+push constant 6
+eq
+if-goto G4_MID2
+push argument 1
+push constant 7
+eq
+if-goto G4_VERT
+push argument 1
+push constant 8
+eq
+if-goto G4_VERT
+push argument 1
+push constant 9
+eq
+if-goto G4_VERT
+push argument 1
+push constant 10
+eq
+if-goto G4_VERT
+push constant 3096
+return
+label G4_MID
+push constant 4092
+return
+label G4_MID2
+push constant 24
+return
+label G4_VERT
+push constant 24
+return
+
+label GLYPH_5
+push argument 1
+push constant 0
+eq
+if-goto G5_TOP
+push argument 1
+push constant 5
+eq
+if-goto G5_MID
+push argument 1
+push constant 10
+eq
+if-goto G5_BOT
+push argument 1
+push constant 9
+eq
+if-goto G5_PR9
+push argument 1
+push constant 6
+eq
+if-goto G5_PR6
+push argument 1
+push constant 7
+eq
+if-goto G5_PR6
+push argument 1
+push constant 8
+eq
+if-goto G5_PR6
+push constant 3072
+return
+label G5_TOP
+push constant 32512
+return
+label G5_MID
+push constant 16368
+return
+label G5_BOT
+push constant 4080
+return
+label G5_PR9
+push constant 6168
+return
+label G5_PR6
+push constant 24
+return
+
+label GLYPH_6
+push argument 1
+push constant 0
+eq
+if-goto G6_TOP
+push argument 1
+push constant 5
+eq
+if-goto G6_MID
+push argument 1
+push constant 10
+eq
+if-goto G6_BOT
+push constant 6168
+return
+label G6_TOP
+push constant 4080
+return
+label G6_MID
+push constant 16368
+return
+label G6_BOT
+push constant 4080
+return
+
+label GLYPH_7
+push argument 1
+push constant 0
+eq
+if-goto G7_TOP
+push argument 1
+push constant 1
+eq
+if-goto G7_R1
+push constant 24
+return
+label G7_TOP
+push constant 32512
+return
+label G7_R1
+push constant 24
+return
+
+label GLYPH_8
+push argument 1
+push constant 0
+eq
+if-goto G8_TOP
+push argument 1
+push constant 5
+eq
+if-goto G8_MID
+push argument 1
+push constant 10
+eq
+if-goto G8_BOT
+push constant 6168
+return
+label G8_TOP
+push constant 4080
+return
+label G8_MID
+push constant 4080
+return
+label G8_BOT
+push constant 4080
+return
+
+label GLYPH_9
+push argument 1
+push constant 0
+eq
+if-goto G9_TOP
+push argument 1
+push constant 5
+eq
+if-goto G9_MID
+push argument 1
+push constant 10
+eq
+if-goto G9_BOT
+push constant 6168
+return
+label G9_TOP
+push constant 4080
+return
+label G9_MID
+push constant 4092
+return
+label G9_BOT
+push constant 4080
+return
+
+function Output.printString 1
+push constant 0
+pop local 0
+label OUTPS_LOOP
+push local 0
+push argument 0
+call String.length 1
+eq
+if-goto OUTPS_DONE
+push argument 0
+push local 0
+call String.charAt 2
+call Output.printChar 1
+pop temp 0
+push local 0
+push constant 1
+add
+pop local 0
+goto OUTPS_LOOP
+label OUTPS_DONE
+push constant 0
+return
+
+function Output.printInt 1
+push constant 6
+call String.new 1
+pop local 0
+push local 0
+push argument 0
+call String.setInt 2
+pop temp 0
+push local 0
+call Output.printString 1
+pop temp 0
+push local 0
+call String.dispose 1
+pop temp 0
+push constant 0
+return

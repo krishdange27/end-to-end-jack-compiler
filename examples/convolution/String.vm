@@ -1,0 +1,235 @@
+// String: stored as [maxLen, curLen, char0, char1, ...]
+// Memory layout: single block, chars follow header
+
+function String.new 0
+// Allocate maxLen + 2 words (maxLen, curLen, then chars)
+push argument 0
+push constant 2
+add
+call Memory.alloc 1
+pop pointer 0
+push argument 0
+pop this 0
+push constant 0
+pop this 1
+push pointer 0
+return
+
+function String.dispose 0
+push argument 0
+call Memory.deAlloc 1
+push constant 0
+return
+
+function String.length 0
+push argument 0
+pop pointer 0
+push this 1
+return
+
+function String.charAt 0
+push argument 0
+pop pointer 0
+push argument 1
+push constant 2
+add
+pop pointer 1
+push this 0
+pop pointer 0
+push that 0
+return
+
+function String.setCharAt 0
+push argument 0
+pop pointer 0
+push argument 1
+push constant 2
+add
+push pointer 0
+add
+pop pointer 1
+push argument 2
+pop that 0
+push constant 0
+return
+
+function String.appendChar 0
+push argument 0
+pop pointer 0
+push pointer 0
+push this 1
+push constant 2
+add
+add
+pop pointer 1
+push argument 1
+pop that 0
+push this 1
+push constant 1
+add
+pop this 1
+push argument 0
+return
+
+function String.eraseLastChar 0
+push argument 0
+pop pointer 0
+push this 1
+push constant 1
+sub
+pop this 1
+push constant 0
+return
+
+function String.intValue 2
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+push constant 0
+pop local 1
+push this 1
+push constant 0
+eq
+if-goto STRIV_DONE
+push pointer 0
+push constant 2
+add
+pop pointer 1
+push that 0
+push constant 45
+eq
+if-goto STRIV_NEG
+label STRIV_LOOP
+push local 1
+push this 1
+eq
+if-goto STRIV_DONE
+push local 0
+push constant 10
+call Math.multiply 2
+push pointer 0
+push local 1
+add
+push constant 2
+add
+pop pointer 1
+push that 0
+push constant 48
+sub
+add
+pop local 0
+push local 1
+push constant 1
+add
+pop local 1
+goto STRIV_LOOP
+label STRIV_NEG
+push constant 1
+pop local 1
+label STRIV_NLOOP
+push local 1
+push this 1
+eq
+if-goto STRIV_NDONE
+push local 0
+push constant 10
+call Math.multiply 2
+push pointer 0
+push local 1
+add
+push constant 2
+add
+pop pointer 1
+push that 0
+push constant 48
+sub
+add
+pop local 0
+push local 1
+push constant 1
+add
+pop local 1
+goto STRIV_NLOOP
+label STRIV_NDONE
+push constant 0
+push local 0
+sub
+return
+label STRIV_DONE
+push local 0
+return
+
+function String.setInt 1
+push argument 0
+pop pointer 0
+push constant 0
+pop this 1
+push argument 1
+push constant 0
+lt
+if-goto SETINT_NEG
+push argument 0
+push argument 1
+call String._appendInt 2
+pop temp 0
+return
+label SETINT_NEG
+push constant 0
+push argument 1
+sub
+pop argument 1
+push argument 0
+push constant 45
+call String.appendChar 2
+pop temp 0
+push argument 0
+push argument 1
+call String._appendInt 2
+pop temp 0
+return
+
+function String._appendInt 1
+push argument 0
+push constant 10
+call Math.divide 2
+pop local 0
+push local 0
+push constant 0
+gt
+if-goto APPINT_RECURSE
+push argument 1
+push argument 0
+push constant 48
+add
+call String.appendChar 2
+pop temp 0
+return
+label APPINT_RECURSE
+push local 0
+push argument 1
+call String._appendInt 2
+pop temp 0
+push argument 1
+push argument 0
+push local 0
+push constant 10
+call Math.multiply 2
+sub
+push constant 48
+add
+call String.appendChar 2
+pop temp 0
+return
+
+function String.newLine 0
+push constant 128
+return
+
+function String.backSpace 0
+push constant 129
+return
+
+function String.doubleQuote 0
+push constant 34
+return
