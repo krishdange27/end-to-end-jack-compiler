@@ -1,22 +1,25 @@
 # End-to-End Jack Compiler
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![Nand2Tetris](https://img.shields.io/badge/Nand2Tetris-Software%20Stack-green)
+![Compiler](https://img.shields.io/badge/Compiler-From%20Scratch-orange)
+![VM Translator](https://img.shields.io/badge/VM%20Translator-From%20Scratch-red)
 
 ### Jack Compiler + VM Translator + Hack Assembly Generator
-
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Nand2Tetris](https://img.shields.io/badge/Nand2Tetris-Software%20Stack-green?style=for-the-badge)
-![Compiler](https://img.shields.io/badge/Compiler-Jack→VM-orange?style=for-the-badge)
-![VM Translator](https://img.shields.io/badge/Translator-VM→Hack-red?style=for-the-badge)
-
-
 An end-to-end implementation of the **Nand2Tetris software stack**, consisting of a **Jack Compiler** and a **VM Translator** that together convert high-level Jack programs into executable Hack Assembly.
 
 ---
 
-## Why This Project?
+## Project Overview
 
-Modern software systems rely heavily on compilers, virtual machines, and runtime environments. This project explores these foundations by implementing the complete translation pipeline from a high-level programming language (**Jack**) to executable **Hack Assembly**.
+This repository implements an end-to-end compilation pipeline for the Nand2Tetris software stack.
 
-The repository demonstrates how source code is transformed through multiple abstraction layers, providing practical insight into compiler construction, parsing techniques, virtual machines, and low-level execution.
+The project consists of:
+
+- A Jack Compiler that translates Jack source code into Virtual Machine (VM) instructions.
+- A VM Translator that converts VM instructions into Hack Assembly code.
+- A complete workflow from high-level programs to executable Hack machine instructions.
+
+The repository demonstrates key concepts in compiler construction, parsing, code generation, virtual machines, and systems programming.
 
 ---
 
